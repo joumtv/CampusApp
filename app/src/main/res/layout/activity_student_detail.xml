@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="@color/white" app:title="Student details" app:titleTextColor="@color/text" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <com.google.android.material.card.MaterialCardView style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_horizontal" android:orientation="vertical" android:padding="20dp">
+                    <TextView android:id="@+id/tvAvatar" android:layout_width="72dp" android:layout_height="72dp"
+                        android:gravity="center" android:textSize="24sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvName" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                        android:textColor="@color/text" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvEmail" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:textColor="@color/muted" />
+                    <TextView android:id="@+id/tvStatus" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="3dp"
+                        android:paddingBottom="3dp" android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+                <LinearLayout android:id="@+id/info" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:padding="6dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout android:id="@+id/studentButtons" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" android:text="Certificates" android:textColor="@color/text"
+                android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvCertCount" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="12sp" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:clipToPadding="false" android:scrollbars="none">
+                <LinearLayout android:id="@+id/certButtons" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:orientation="horizontal" />
+            </HorizontalScrollView>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

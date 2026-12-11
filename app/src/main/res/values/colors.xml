@@ -1,0 +1,12 @@
+<resources>
+    <color name="primary">#1E5B43</color>
+    <color name="primary_light">#E1F0E6</color>
+    <color name="bg">#F8F9F7</color>
+    <color name="text">#1A1F1C</color>
+    <color name="muted">#6B736E</color>
+    <color name="border">#E3E7E4</color>
+    <color name="amber_bg">#FBEFD3</color>
+    <color name="amber">#B07A1F</color>
+    <color name="danger">#B04A4A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

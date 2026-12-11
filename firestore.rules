@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    // profile of the signed-in user (one lookup)
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    // signed in AND not locked
+    function active() {
+      return signedIn() && me().status != 'Locked';
+    }
+    function isAdmin() {
+      return active() && me().role == 'admin';
+    }
+    // admin + manager: all student / certificate / import functions
+    function canEditStudents() {
+      return active() && me().role in ['admin', 'manager'];
+    }
+    function isBuiltInAdmin() {
+      return signedIn() && request.auth.token.email == 'admin@campus.edu';
+    }
+
+    function validUserFields(d) {
+      return d.name is string && d.name.size() > 0
+          && d.status in ['Normal', 'Locked']
+          && (!('photo' in d) || d.photo.size() < 300000);
+    }
+    function validStudent(d, id) {
+      return d.studentId == id
+          && d.name is string && d.name.size() > 0
+          && d.status in ['Active', 'Inactive']
+          && d.year is int && d.year >= 1 && d.year <= 10;
+    }
+    function validCertificate(d, id) {
+      return d.code == id
+          && d.title is string && d.title.size() > 0
+          && d.studentId is string && d.studentId.size() > 0;
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      // everyone can read their own profile (so a locked user sees "account locked");
+      // active users can read the user list
+      allow get: if (signedIn() && request.auth.uid == userId) || active();
+      allow list: if active();
+
+      // create: first-run built-in admin, or an admin adding a manager/employee
+      allow create:
+        if (isBuiltInAdmin() && request.auth.uid == userId
+              && request.resource.data.role == 'admin'
+              && validUserFields(request.resource.data))
+        || (isAdmin() && request.resource.data.role in ['manager', 'employee']
+              && validUserFields(request.resource.data));
+
+      // update: admin edits anyone (but the admin stays admin); everyone else may ONLY change their own photo
+      allow update:
+        if (isAdmin() && validUserFields(request.resource.data)
+              && ((resource.data.role == 'admin'
+                      && request.resource.data.role == 'admin'
+                      && request.resource.data.status == 'Normal')
+                  || (resource.data.role != 'admin'
+                      && request.resource.data.role in ['manager', 'employee'])))
+        || (active() && request.auth.uid == userId
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo'])
+              && request.resource.data.photo is string
+              && request.resource.data.photo.size() < 300000);
+
+      // only admins delete users, and never the built-in admin
+      allow delete: if isAdmin() && resource.data.role != 'admin';
+
+      // login history: users/{uid}/loginHistory
+      match /loginHistory/{entryId} {
+        allow create: if signedIn() && request.auth.uid == userId
+                      && request.resource.data.keys().hasOnly(['time', 'device'])
+                      && request.resource.data.time == request.time
+                      && request.resource.data.device is string;
+        allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- students ----------
+    match /students/{studentId} {
+      allow read: if active();
+      allow create, update: if canEditStudents() && validStudent(request.resource.data, studentId);
+      allow delete: if canEditStudents();
+    }
+
+    // ---------- certificates ----------
+    match /certificates/{code} {
+      allow read: if active();
+      allow create, update: if canEditStudents() && validCertificate(request.resource.data, code);
+      allow delete: if canEditStudents();
+    }
+  }
+}

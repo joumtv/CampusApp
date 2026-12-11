@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_students" android:icon="@drawable/ic_school" android:title="Students" />
+        <item android:id="@+id/nav_certificates" android:icon="@drawable/ic_award" android:title="Certificates" />
+        <item android:id="@+id/nav_users" android:icon="@drawable/ic_people" android:title="System users" />
+        <item android:id="@+id/nav_import_export" android:icon="@drawable/ic_swap" android:title="Import &amp; export" />
+        <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="Settings" />
+        <item android:id="@+id/nav_help" android:icon="@drawable/ic_help" android:title="Help &amp; support" />
+    </group>
+    <item android:id="@+id/nav_logout" android:icon="@drawable/ic_logout" android:title="Log out" />
+</menu>
